@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matter Quiz — Grade 6</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f1a;
+    --surface: #141827;
+    --surface2: #1c2235;
+    --border: rgba(255,255,255,0.08);
+    --accent: #5be3c1;
+    --accent2: #f7c36b;
+    --danger: #f26a6a;
+    --text: #e8eaf2;
+    --muted: #6b7291;
+    --correct-bg: rgba(91,227,193,0.12);
+    --wrong-bg: rgba(242,106,106,0.12);
+    --correct-border: rgba(91,227,193,0.4);
+    --wrong-border: rgba(242,106,106,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+    background-image: radial-gradient(ellipse 60% 40% at 70% 10%, rgba(91,227,193,0.06) 0%, transparent 70%),
+                      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(247,195,107,0.05) 0%, transparent 70%);
+  }
+
+  .container { width: 100%; max-width: 720px; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-left h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .header-left h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* Timer */
+  .timer-wrap { text-align: right; }
+  .timer-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  #timer-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--accent2);
+    letter-spacing: 0.04em;
+    transition: color 0.3s;
+  }
+  #timer-display.urgent { color: var(--danger); animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .stat-card .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stat-card .stat-val {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .stat-card .stat-val span { font-size: 13px; color: var(--muted); }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 8px rgba(91,227,193,0.5);
+  }
+  .progress-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.35s ease;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  .q-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .q-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--text);
+    margin-bottom: 1.75rem;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.2s, background 0.2s, transform 0.12s;
+    font-size: 15px;
+    color: var(--text);
+    text-align: left;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .opt:hover:not(:disabled)::before { opacity: 0.04; }
+  .opt:hover:not(:disabled) { border-color: rgba(255,255,255,0.2); transform: translateX(3px); }
+  .opt:disabled { cursor: default; transform: none; }
+  .opt-letter {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0;
+    transition: all 0.2s;
+  }
+  .opt-text { flex: 1; }
+  .opt.correct { background: var(--correct-bg); border-color: var(--correct-border); }
+  .opt.correct .opt-letter { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .opt.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+  .opt.wrong .opt-letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 1.25rem;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    display: none;
+  }
+  .feedback.visible { display: block; animation: fadeUp 0.2s ease; }
+  .feedback strong { color: var(--text); font-weight: 500; }
+
+  /* Nav */
+  .nav { display: flex; justify-content: flex-end; margin-top: 1rem; }
+  .btn-next {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s, transform 0.12s;
+    letter-spacing: 0.01em;
+  }
+  .btn-next:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-next:active { transform: scale(0.97); }
+  .btn-next.visible { display: flex; }
+
+  /* Results */
+  .results {
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+  .results.visible { display: block; }
+  .results-header {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .results-header .grade-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .big-score {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(64px, 12vw, 96px);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .big-score em { color: var(--accent); font-style: normal; }
+  .result-msg {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+  }
+  .result-stat {
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .result-stat .rs-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .result-stat .rs-val { font-size: 22px; font-weight: 500; color: var(--text); }
+
+  .btn-retry {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--correct-border);
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn-retry:hover { background: var(--correct-bg); }
+
+  /* Review table */
+  .review-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.75rem 2rem;
+    margin-top: 1rem;
+  }
+  .review-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .review-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .review-item:last-child { border-bottom: none; }
+  .ri-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-weight: 700;
+  }
+  .ri-icon.ok { background: rgba(91,227,193,0.2); color: var(--accent); }
+  .ri-icon.ko { background: rgba(242,106,106,0.2); color: var(--danger); }
+  .ri-content .ri-q { font-size: 13.5px; color: var(--text); margin-bottom: 3px; }
+  .ri-content .ri-a { font-family: 'DM Mono', monospace; font-size: 11.5px; color: var(--muted); }
+  .ri-content .ri-a strong { color: var(--accent); }
+  .ri-content .ri-a.wrong-ans strong { color: var(--danger); }
+
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .result-stats { grid-template-columns: 1fr 1fr; }
+    .q-card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="label">Grade 6 — Science</div>
+      <h1>Matter &amp; <em>Particles</em> Quiz</h1>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-label">Time elapsed</div>
+      <div id="timer-display">00:00</div>
+    </div>
+  </div>
+
+  <!-- Quiz section -->
+  <div id="quiz-section">
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Question</div>
+        <div class="stat-val" id="stat-q">1 <span>/ 20</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Correct</div>
+        <div class="stat-val" id="stat-correct">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Score</div>
+        <div class="stat-val" id="stat-score">0%</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progress-text">0 / 20</div>
+    </div>
+
+    <!-- Question card -->
+    <div class="q-card" id="q-card">
+      <div class="q-number" id="q-number">Question 1 of 20</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav">
+      <button class="btn-next" id="btn-next" onclick="next()">
+        Next <span id="next-arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results section -->
+  <div class="results" id="results-section">
+    <div class="results-header">
+      <div class="grade-label">Quiz complete</div>
+      <div class="big-score" id="big-score"></div>
+      <div class="result-msg" id="result-msg"></div>
+      <div class="result-stats">
+        <div class="result-stat">
+          <div class="rs-label">Correct</div>
+          <div class="rs-val" id="rs-correct"></div>
+        </div>
+        <div class="result-stat">
+          <div class="rs-label">Wrong</div>
+          <div class="rs-val" id="rs-wrong"></div>
+        </div>
+        <div class="result-stat">
+          <div class="rs-label">Time</div>
+          <div class="rs-val" id="rs-time"></div>
+        </div>
+      </div>
+      <button class="btn-retry" onclick="restart()">Try again ↩</button>
+    </div>
+    <div class="review-wrap">
+      <div class="review-title">Answer review</div>
+      <div id="review-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  { q: "What is matter?", opts: ["Anything with mass and volume","Only visible solid objects","Only liquids and gases","Energy with no mass"], ans: 0, explain: "Matter is anything that has mass and takes up space — including things too small to see." },
+  { q: "What type of scientific tool is the Particle Theory of Matter?", opts: ["An experiment","A scientific model","A mathematical formula","A physical instrument"], ans: 1, explain: "It is a scientific model — a way of illustrating ideas to make them easier to understand." },
+  { q: "What are the two types of particles that make up all matter?", opts: ["Protons and neutrons","Electrons and ions","Atoms and molecules","Quarks and photons"], ans: 2, explain: "All matter is made of atoms (individual particles) or molecules (groups of atoms)." },
+  { q: "What is a molecule?", opts: ["A single atom","A group of atoms","A subatomic particle","A type of gas"], ans: 1, explain: "A molecule is a group of atoms bonded together." },
+  { q: "What is a subatomic particle?", opts: ["A particle larger than a molecule","A particle smaller than an atom","A group of molecules","A type of liquid particle"], ans: 1, explain: "Any particle smaller than an atom is called a subatomic particle. Protons, neutrons, and electrons are all subatomic particles." },
+  { q: "Atoms of the same element are:", opts: ["All different from each other","Identical to each other","Larger than molecules","Randomly sized"], ans: 1, explain: "Atoms of the same element are the same, while atoms of different elements are different from each other." },
+  { q: "At what temperature do particles stop moving completely?", opts: ["0°C","−100°C","−273.15°C","100°C"], ans: 2, explain: "−273.15°C is absolute zero (0 K). Below this temperature particles cannot exist — they stop all movement." },
+  { q: "What happens to particles as temperature increases?", opts: ["They slow down","They shrink","They move faster","They disappear"], ans: 2, explain: "The faster particles move, the warmer the substance. More kinetic energy = higher temperature." },
+  { q: "In which state of matter are particles the closest and most ordered?", opts: ["Gas","Liquid","Solid","Plasma"], ans: 2, explain: "In a solid, particles are tightly packed, very close together, and very ordered." },
+  { q: "In which state of matter are particles the farthest apart?", opts: ["Solid","Liquid","Gas","Crystal"], ans: 2, explain: "In a gas, particles are far apart and not ordered at all — they fill their entire container." },
+  { q: "What property describes how particles are arranged in different states?", opts: ["Mass","Temperature","Volume and shape","State or phase"], ans: 3, explain: "The state or phase of a substance describes the organization of its particles." },
+  { q: "A solid placed in a round container will:", opts: ["Take the shape of the container","Expand to fill the container","Keep its own shape","Turn into a liquid"], ans: 2, explain: "A solid has a definite shape — it retains its own shape regardless of the container." },
+  { q: "A liquid poured into a tall glass will:", opts: ["Keep a fixed cube shape","Take the shape of the glass","Expand to fill all space","Turn into a gas"], ans: 1, explain: "A liquid has an indefinite shape — it takes the shape of its container." },
+  { q: "Which TWO states of matter have a defined (fixed) volume?", opts: ["Gas and liquid","Gas and solid","Solid and liquid","None of them"], ans: 2, explain: "Both solids and liquids have a defined volume — they do not expand to fill all available space." },
+  { q: "A gas released in a room will:", opts: ["Stay in one corner","Sink to the floor","Expand to fill the entire room","Form a solid block"], ans: 2, explain: "A gas has an indefinite volume — it always occupies all the available space in its container." },
+  { q: "What force holds particles of matter together?", opts: ["Gravity","Magnetic force","Attraction between particles","Electric charge"], ans: 2, explain: "Particles are attracted to each other by forces. This force is very strong in some materials (like diamond) and weaker in others (like juice)." },
+  { q: "Why is a diamond much harder than orange juice?", opts: ["Diamonds are heavier","Diamond particles have a much stronger attraction force","Juice particles are bigger","Juice is colder"], ans: 1, explain: "In a diamond, the attraction force between particles is very strong. In orange juice, the force is much weaker." },
+  { q: "Which of these is an example of matter in its gaseous state that is invisible?", opts: ["Ice cubes","Water in a glass","Steam cloud from a kettle","Water vapor in air"], ans: 3, explain: "Water vapor (gaseous water) in ambient air is invisible to the naked eye — even though it's all around us." },
+  { q: "Hot water molecules compared to cold water molecules:", opts: ["Move slower","Have fewer atoms","Move faster","Are larger"], ans: 2, explain: "The faster particles move, the warmer they are. So hot water molecules move faster than cold water molecules." },
+  { q: "Which statement about the liquid state is correct?", opts: ["Particles are far apart and unordered","Particles are very close and very ordered","Particles are moderately close but not very ordered","Particles do not move"], ans: 2, explain: "In a liquid, particles are moderately bound — close together, but not highly ordered. This is why liquids flow and take the shape of their container." }
+];
+
+let questions = [], current = 0, score = 0, answered = false;
+let timerStart, timerInterval, elapsed = 0;
+let userAnswers = [];
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0; score = 0; answered = false; userAnswers = [];
+  elapsed = 0;
+  clearInterval(timerInterval);
+  timerStart = Date.now();
+  timerInterval = setInterval(updateTimer, 500);
+  document.getElementById('quiz-section').style.display = 'block';
+  document.getElementById('results-section').classList.remove('visible');
+  updateStats();
+  render();
+}
+
+function updateTimer() {
+  elapsed = Math.floor((Date.now() - timerStart) / 1000);
+  const m = String(Math.floor(elapsed / 60)).padStart(2,'0');
+  const s = String(elapsed % 60).padStart(2,'0');
+  const el = document.getElementById('timer-display');
+  el.textContent = m + ':' + s;
+  el.classList.toggle('urgent', elapsed >= 600);
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function updateStats() {
+  const total = questions.length;
+  document.getElementById('stat-q').innerHTML = `${current+1} <span>/ ${total}</span>`;
+  document.getElementById('stat-correct').textContent = score;
+  document.getElementById('stat-score').textContent = current === 0 ? '0%' : Math.round(score / current * 100) + '%';
+  document.getElementById('progress-fill').style.width = (current / total * 100) + '%';
+  document.getElementById('progress-text').textContent = current + ' / ' + total;
+}
+
+function render() {
+  const q = questions[current];
+  answered = false;
+  document.getElementById('q-number').textContent = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('btn-next').className = 'btn-next';
+  document.getElementById('next-arrow').textContent = current+1 < questions.length ? '→' : '✓';
+  document.getElementById('btn-next').childNodes[0].textContent = current+1 < questions.length ? 'Next ' : 'See results ';
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65+i)}</span><span class="opt-text">${o}</span>`;
+    btn.onclick = () => choose(i);
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('q-card').style.animation = 'none';
+  void document.getElementById('q-card').offsetWidth;
+  document.getElementById('q-card').style.animation = '';
+
+  updateStats();
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+  const isCorrect = i === q.ans;
+  if (isCorrect) {
+    score++;
+    btns[i].classList.add('correct');
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+  }
+  userAnswers.push({ qi: current, chosen: i, correct: isCorrect });
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = `<strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect.'}</strong> ${q.explain}`;
+  fb.className = 'feedback visible';
+  document.getElementById('btn-next').className = 'btn-next visible';
+  updateStats();
+}
+
+function next() {
+  current++;
+  if (current >= questions.length) {
+    clearInterval(timerInterval);
+    showResults();
+  } else {
+    render();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  const pct = Math.round(score / questions.length * 100);
+  document.getElementById('big-score').innerHTML = `${pct}<em>%</em>`;
+  const msgs = [
+    [90, "Outstanding! You're a particle expert! 🎉"],
+    [75, "Great job — solid understanding! ⭐"],
+    [50, "Good effort — review the weak spots and retry!"],
+    [0,  "Keep studying — you'll get there! 💪"]
+  ];
+  const msg = msgs.find(([t]) => pct >= t)[1];
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('rs-correct').textContent = `${score} / ${questions.length}`;
+  document.getElementById('rs-wrong').textContent = `${questions.length - score} / ${questions.length}`;
+  document.getElementById('rs-time').textContent = fmtTime(elapsed);
+
+  // Review list
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  userAnswers.forEach(({ qi, chosen, correct }) => {
+    const q = questions[qi];
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    const chosenText = q.opts[chosen];
+    const correctText = q.opts[q.ans];
+    item.innerHTML = `
+      <div class="ri-icon ${correct?'ok':'ko'}">${correct?'✓':'✗'}</div>
+      <div class="ri-content">
+        <div class="ri-q">${q.q}</div>
+        <div class="ri-a ${correct?'':'wrong-ans'}"><strong>${correct ? '✓ ' + correctText : '✗ ' + chosenText}</strong>${!correct ? ' → correct: <strong style="color:var(--accent)">' + correctText + '</strong>' : ''}</div>
+      </div>`;
+    list.appendChild(item);
+  });
+
+  document.getElementById('results-section').classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(init, 300);
+}
+
+init();
+</script>
+</body>
+</html>
